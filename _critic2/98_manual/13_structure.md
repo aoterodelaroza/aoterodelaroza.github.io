@@ -136,8 +136,9 @@ The COMPARE keyword compares two or more structures:
 COMPARE {.|file1.s} {.|file2.s} [{.|file3.s} ...]
 COMPARE ... [MOLECULE|CRYSTAL]
 COMPARE ... [REDUCE eps.r] [NOH]
-COMPARE ... [GPWDF|POWDER|RDF|AMD|EMD] [XEND xend.r] [LAMBDA l.r]
-            [SIGMA sigma.r] [NORM 1|2|INF] ## crystals
+COMPARE ... [GPWDF|POWDER|RDF|AMD|EMD] [TH2INI t2i.r] [XEND xend.r]
+            [LAMBDA l.r] [SIGMA sigma.r] [ALPHA alpha.r]
+            [NORM 1|2|INF] ## crystals
 COMPARE ... [SORTED|RDF|ULLMANN|UMEYAMA]  ## molecules
 ~~~
 At least two structures are required for the comparison.  The
@@ -218,12 +219,34 @@ distance) using the NORM keyword. The AMD dissimilarity is in atomic
 units (bohr). In EMD, discrete powder diffraction patterns are
 compared using the earth mover's distance.
 
-Powder diffraction patterns for GPWDF, POWDIFF and EMD are calculated from
-$$2\theta = 5$$ up to `xend.r` (XEND keyword, default: 50). Radial
-distribution functions are calculated from zero up to `xend.r` bohr
-(XEND keyword, default: 25 bohr). SIGMA is the Gaussian broadening
-parameter for the powder diffraction or RDF peaks. AMD vectors are
-calculated up to a maximum of 100 nearest neighbors.
+Powder diffraction patterns for GPWDF, POWDER and EMD are calculated
+from `t2i.r` (TH2INI keyword, default: 5) up to `xend.r` (XEND
+keyword, default: 50), with wavelength `l.r` in angstrom (LAMBDA
+keyword, default: 1.5406, Cu K-$$\alpha$$). Radial distribution
+functions are calculated from zero up to `xend.r` bohr (XEND keyword,
+default: 25 bohr). SIGMA is the Gaussian broadening parameter for the
+powder diffraction (default: 0.05 degrees) or RDF peaks. ALPHA is the
+width of the triangle in the Gaussian cross-correlation function used
+by GPWDF (default: 0.5 degrees). AMD vectors are calculated up to a
+maximum of 100 nearest neighbors.
+
+If LAMBDA is used, the angles in the `.peaks` files (see below) are
+understood to be measured with that wavelength, and TH2INI and XEND
+are angles at that wavelength. The default $$2\theta$$ range is the
+one that contains the same reflections as the 5 to 50 degrees range
+with Cu K-$$\alpha$$ (for instance, 0.52 to 5.08 degrees if LAMBDA is
+0.1617). The powder patterns are always compared at constant
+interplanar distance: before the comparison, the reflection angles
+are converted to the angles of the same reflections with Cu
+K-$$\alpha$$ radiation. Therefore, SIGMA and ALPHA are always given
+in degrees of $$2\theta$$ for Cu K-$$\alpha$$, they have the same
+meaning for any wavelength, and the DIFF calculated with different
+wavelengths are comparable (they differ only by the effect of the
+Lorentz-polarization factor on the intensities). The reflections that
+cannot be observed with Cu K-$$\alpha$$ radiation (interplanar
+distance below 0.7703 angstrom) are not compared: XEND is reduced if
+necessary, and the peaks in a `.peaks` file beyond that limit are
+discarded, with a warning in both cases.
 
 If a file with extension `.peaks` is given and the GPWDF, POWDER, or
 EMD crystal comparisons are used, read the diffraction peak info from
@@ -290,7 +313,8 @@ There are two methods implemented in COMPAREVC: GVCPWDF (default) and
 VCPWDF. The syntax of COMPAREVC is:
 ~~~
 COMPAREVC {.|file1.s} {.|file2.s} [SP|LOCAL|GLOBAL] [SAFE|QUICK] [ALPHA alpha.r]
-          [LAMBDA lambda.r] [WRITE file.s] [MAXFEVAL maxfeval.i] [BESTEPS besteps.r]
+          [SIGMA sigma.r] [LAMBDA lambda.r] [FPOL fpol.r] [WRITE file.s]
+          [MAXFEVAL maxfeval.i] [BESTEPS besteps.r]
           [MAXELONG maxelong.r] [MAXANG maxang.r]
 COMPAREVC VCPWDF {.|file1.s} {.|file2.s} [THR thr.r] [WRITE file.s] [NOH] [MAXELONG me.r]
           [MAXANG ma.r] [MAXVOL mv.r]
@@ -301,7 +325,8 @@ COMPAREVC VCPWDF {.|file1.s} {.|file2.s} [THR thr.r] [WRITE file.s] [NOH] [MAXEL
 The default syntax for COMPAREVC is:
 ~~~
 COMPAREVC {.|file1.s} {.|file2.s} [SP|LOCAL|GLOBAL] [SAFE|QUICK] [ALPHA alpha.r]
-          [LAMBDA lambda.r] [WRITE file.s] [MAXFEVAL maxfeval.i] [BESTEPS besteps.r]
+          [SIGMA sigma.r] [LAMBDA lambda.r] [FPOL fpol.r] [WRITE file.s]
+          [MAXFEVAL maxfeval.i] [BESTEPS besteps.r]
           [MAXELONG maxelong.r] [MAXANG maxang.r]
 ~~~
 which implements the GVCPWDF variant of the approach.
@@ -358,7 +383,11 @@ carry out any minimization. This is equivalent to the
 [COMPARE](#c2-compare) keyword with the GPWDF option.
 
 - `ALPHA`: width of the triangle in the Gaussian version of de
-Gelder's cross-correlation function (default: 0.5).
+Gelder's cross-correlation function, in degrees of $$2\theta$$ for Cu
+K-$$\alpha$$ radiation (default: 0.5).
+
+- `SIGMA`: Gaussian broadening parameter of the peaks, in degrees of
+$$2\theta$$ for Cu K-$$\alpha$$ radiation (default: 0.05).
 
 - `MAXFEVAL`: the global search is considered to be converged if
 `MAXFEVAL` evaluations of the GPWDF index have been calculated with
@@ -386,7 +415,21 @@ structure 1. Default: 5 degrees.
 `MAXANG` is 10.
 
 - `LAMBDA`: wavelength for the X-ray diffraction patterns calculated
-from structures. Default: 1.5406 angstrom (Cu K-$$\alpha$$).
+from structures. If structure 2 is a `.peaks` file, this must be the
+wavelength with which the pattern was measured. Default: 1.5406
+angstrom (Cu K-$$\alpha$$). The patterns are compared at constant
+interplanar distance: the reflection angles are converted to the
+angles of the same reflections with Cu K-$$\alpha$$ radiation before
+the comparison, so `ALPHA` and `SIGMA` have the same meaning and the
+similarity scores are comparable for any wavelength. The width of the
+comparison function at the given wavelength is written to the output.
+The peaks that cannot be observed with Cu K-$$\alpha$$ radiation
+(interplanar distance below 0.7703 angstrom) are discarded with a
+warning.
+
+- `FPOL`: polarization of the radiation used in the Lorentz-polarization
+correction of the calculated intensities (0 = unpolarized, 0.95 =
+synchrotron). Default: 0.
 
 - `WRITE`: write the deformed structure 1 that best matches structure
 2 in `file.s` (the format is guessed from the extension). Also, write

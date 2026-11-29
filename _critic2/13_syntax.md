@@ -171,7 +171,8 @@ CLEAR {var1.s var2.s ...|ALL}
 : Compare two crystal structures allowing for cell deformations.
 ~~~
 COMPAREVC {.|file1.s} {.|file2.s} [SP|LOCAL|GLOBAL] [SAFE|QUICK] [ALPHA alpha.r]
-          [LAMBDA lambda.r] [WRITE file.s] [MAXFEVAL maxfeval.i] [BESTEPS besteps.r]
+          [SIGMA sigma.r] [LAMBDA lambda.r] [FPOL fpol.r] [WRITE file.s]
+          [MAXFEVAL maxfeval.i] [BESTEPS besteps.r]
           [MAXELONG maxelong.r] [MAXANG maxang.r]
 COMPAREVC VCPWDF {.|file1.s} {.|file2.s} [THR thr.r] [WRITE file.s] [NOH] [MAXELONG me.r]
           [MAXANG ma.r] [MAXVOL mv.r]
@@ -184,7 +185,7 @@ COMPAREVC VCPWDF {.|file1.s} {.|file2.s} [THR thr.r] [WRITE file.s] [NOH] [MAXEL
 COMPARE {.|file1.s} {.|file2.s} [{.|file3.s} ...]
 COMPARE ... [MOLECULE|CRYSTAL]
 COMPARE ... [REDUCE eps.r] [NOH]
-COMPARE ... [GPWDF|POWDER|RDF|AMD|EMD] [XEND xend.r] [LAMBDA l.r] [SIGMA sigma.r] [NORM 1|2|INF] ## crystals
+COMPARE ... [GPWDF|POWDER|RDF|AMD|EMD] [TH2INI t2i.r] [XEND xend.r] [LAMBDA l.r] [SIGMA sigma.r] [ALPHA alpha.r] [NORM 1|2|INF] ## crystals
 COMPARE ... [SORTED|RDF|ULLMANN|UMEYAMA]  ## molecules
 ~~~
 
