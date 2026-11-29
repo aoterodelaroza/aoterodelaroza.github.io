@@ -171,8 +171,8 @@ CLEAR {var1.s var2.s ...|ALL}
 : Compare two crystal structures allowing for cell deformations.
 ~~~
 COMPAREVC {.|file1.s} {.|file2.s} [SP|LOCAL|GLOBAL] [SAFE|QUICK] [ALPHA alpha.r]
-          [SIGMA sigma.r] [LAMBDA lambda.r] [FPOL fpol.r] [WRITE file.s]
-          [MAXFEVAL maxfeval.i] [BESTEPS besteps.r]
+          [SIGMA sigma.r] [LAMBDA lambda.r] [FPOL fpol.r] [TH2INI t2i.r] [TH2END t2e.r]
+          [WRITE file.s] [MAXFEVAL maxfeval.i] [BESTEPS besteps.r]
           [MAXELONG maxelong.r] [MAXANG maxang.r]
 COMPAREVC VCPWDF {.|file1.s} {.|file2.s} [THR thr.r] [WRITE file.s] [NOH] [MAXELONG me.r]
           [MAXANG ma.r] [MAXVOL mv.r]
@@ -185,7 +185,7 @@ COMPAREVC VCPWDF {.|file1.s} {.|file2.s} [THR thr.r] [WRITE file.s] [NOH] [MAXEL
 COMPARE {.|file1.s} {.|file2.s} [{.|file3.s} ...]
 COMPARE ... [MOLECULE|CRYSTAL]
 COMPARE ... [REDUCE eps.r] [NOH]
-COMPARE ... [GPWDF|POWDER|RDF|AMD|EMD] [TH2INI t2i.r] [XEND xend.r] [LAMBDA l.r] [SIGMA sigma.r] [ALPHA alpha.r] [NORM 1|2|INF] ## crystals
+COMPARE ... [GPWDF|POWDER|RDF|AMD|EMD] [TH2INI t2i.r] [XEND xend.r] [LAMBDA l.r] [FPOL fpol.r] [SIGMA sigma.r] [ALPHA alpha.r] [NORM 1|2|INF] ## crystals
 COMPARE ... [SORTED|RDF|ULLMANN|UMEYAMA]  ## molecules
 ~~~
 
@@ -804,7 +804,7 @@ POLYHEDRA atcenter.s atvertex.s [[rmin.r] rmax.r]
 ~~~
 POWDER [TH2INI t2i.r] [TH2END t2e.r] [{L|LAMBDA} l.r]
        [FPOL fpol.r] [NPTS npts.i] [SIGMA sigma.r]
-       [ROOT root.s] [HARD|SOFT]
+       [ROOT root.s] [HARD|SOFT] [PEAKS file.s]
 ~~~
 
 <a id="key-precisecube"></a>
@@ -1049,8 +1049,8 @@ XDM a1.r a2.r chf.s
 : Fit experimental X-ray powder diffraction pattern profile and background.
 ~~~
 XRPD BACKGROUND source_xy.s outbckgnd_xy.s [nknot.i]
-XRPD FIT source_xy.s [ymax_peakdetect.r] [nadj.i]
-XRPD REFIT source_xy.s source_peaks.s
+XRPD FIT source_xy.s [ymax_peakdetect.r] [nadj.i] [LAMBDA l.r] [FPOL fpol.r]
+XRPD REFIT source_xy.s source_peaks.s [LAMBDA l.r] [FPOL fpol.r]
 ~~~
 
 <a id="key-yt"></a>

@@ -39,7 +39,7 @@ current crystal structure:
 ~~~
 POWDER [TH2INI t2i.r] [TH2END t2e.r] [{L|LAMBDA} l.r]
        [FPOL fpol.r] [NPTS npts.i] [SIGMA sigma.r]
-       [ROOT root.s] [HARD|SOFT]
+       [ROOT root.s] [HARD|SOFT] [PEAKS file.s]
 ~~~
 Only the $$2\theta$$ range from `t2i.r` (default: 5 degrees) to
 `t2e.r` (default: 90 degrees) will be plotted. The wavelength of the
@@ -56,6 +56,13 @@ $$2\theta$$ versus intensity data, and `<root>_xrd.gnu`, the gnuplot
 script to plot it. The name of these files can be changed using the
 [ROOT](/critic2/manual/misc/#c2-root) keyword. The Miller indices of
 the peaks are written to the standard output.
+
+If the PEAKS keyword is used, the list of reflections in the
+$$2\theta$$ range (angle and intensity) is written to `file.s`, in
+the format used by [COMPARE](#c2-compare) and
+[COMPAREVC](#c2-comparevc) (the extension must be `.peaks` to use it
+with those keywords). The file also contains the $$2\theta$$ range,
+the wavelength, and the polarization used.
 
 The `HARD` and `SOFT` keywords control how peaks right outside the
 plot range are treated. In a `HARD` powder diffraction pattern, the
@@ -88,7 +95,10 @@ unique atom pairs by doing:
 \begin{equation}
 {\rm RDF}(r) = \sum_{A<B} \frac{I_{AB}(r)}{r^2N_{\rm cell}}
 \end{equation}
-where $$N_{\rm cell}$$ is the number of atoms in the unit cell.
+where $$N_{\rm cell}$$ is the number of atoms in the unit cell. Each
+pair of atoms counts once, so the RDF does not depend on the symmetry
+of the crystal. In a molecule, the sum of the $$I_{AB}(r)$$ is not
+divided by $$r^2N_{\rm cell}$$.
 
 The RDF is plotted from an initial distance `t21.r` (default: 0) up to
 a maximum distance `t2e.r` (default: 25 bohr) using `npts.i` points in
@@ -137,7 +147,7 @@ COMPARE {.|file1.s} {.|file2.s} [{.|file3.s} ...]
 COMPARE ... [MOLECULE|CRYSTAL]
 COMPARE ... [REDUCE eps.r] [NOH]
 COMPARE ... [GPWDF|POWDER|RDF|AMD|EMD] [TH2INI t2i.r] [XEND xend.r]
-            [LAMBDA l.r] [SIGMA sigma.r] [ALPHA alpha.r]
+            [LAMBDA l.r] [FPOL fpol.r] [SIGMA sigma.r] [ALPHA alpha.r]
             [NORM 1|2|INF] ## crystals
 COMPARE ... [SORTED|RDF|ULLMANN|UMEYAMA]  ## molecules
 ~~~
@@ -217,12 +227,15 @@ the absolute values of the differences). This can be change to the
 1-norm (the sum of the absolute values) or the 2-norm (the Euclidean
 distance) using the NORM keyword. The AMD dissimilarity is in atomic
 units (bohr). In EMD, discrete powder diffraction patterns are
-compared using the earth mover's distance.
+compared using the earth mover's distance. The intensities of each
+pattern, calculated or read from a peaks file, are normalized to a
+sum of one, so the result does not depend on their scale.
 
 Powder diffraction patterns for GPWDF, POWDER and EMD are calculated
 from `t2i.r` (TH2INI keyword, default: 5) up to `xend.r` (XEND
 keyword, default: 50), with wavelength `l.r` in angstrom (LAMBDA
-keyword, default: 1.5406, Cu K-$$\alpha$$). Radial distribution
+keyword, default: 1.5406, Cu K-$$\alpha$$) and polarization `fpol.r`
+(FPOL keyword; 0 = unpolarized, the default, 0.95 = synchrotron). Radial distribution
 functions are calculated from zero up to `xend.r` bohr (XEND keyword,
 default: 25 bohr). SIGMA is the Gaussian broadening parameter for the
 powder diffraction (default: 0.05 degrees) or RDF peaks. ALPHA is the
@@ -235,7 +248,9 @@ understood to be measured with that wavelength, and TH2INI and XEND
 are angles at that wavelength. The default $$2\theta$$ range is the
 one that contains the same reflections as the 5 to 50 degrees range
 with Cu K-$$\alpha$$ (for instance, 0.52 to 5.08 degrees if LAMBDA is
-0.1617). The powder patterns are always compared at constant
+0.1617). If any of the patterns is a `.peaks` file, the wavelength,
+the polarization and the $$2\theta$$ range can be taken from the file
+(see below). The powder patterns are always compared at constant
 interplanar distance: before the comparison, the reflection angles
 are converted to the angles of the same reflections with Cu
 K-$$\alpha$$ radiation. Therefore, SIGMA and ALPHA are always given
@@ -246,7 +261,7 @@ Lorentz-polarization factor on the intensities). The reflections that
 cannot be observed with Cu K-$$\alpha$$ radiation (interplanar
 distance below 0.7703 angstrom) are not compared: XEND is reduced if
 necessary, and the peaks in a `.peaks` file beyond that limit are
-discarded, with a warning in both cases.
+discarded.
 
 If a file with extension `.peaks` is given and the GPWDF, POWDER, or
 EMD crystal comparisons are used, read the diffraction peak info from
@@ -259,6 +274,41 @@ the peak area. The powder diffraction pattern for the POWDER
 comparison is synthesized from this information by placing Gaussian
 functions at the peak positions with the same parameters as for the
 other structures.
+
+A `.peaks` file can also contain lines that give the $$2\theta$$
+range covered by the pattern, and the wavelength (in angstrom) and
+polarization of the radiation used to measure it:
+~~~
+@th2ini 1.0
+@th2end 6.0
+@lambda 0.1617
+@fpol 0.95
+~~~
+The two limits of the range must be given together. The files written
+by [XRPD](#c2-xrpd) and by the PEAKS option of [POWDER](#c2-powder)
+contain this information. It is used as follows:
+
+- The $$2\theta$$ range of the comparison is, in order of preference:
+  the TH2INI and XEND keywords; the range in the `.peaks` files (if
+  there are several, the range common to all of them); the default
+  range if there are no `.peaks` files. If a `.peaks` file does not
+  give its range, it goes from its first to its last peak. The peaks
+  in the files that are outside the range are not used in the
+  comparison, and their number is written to the output.
+
+- The wavelength and polarization for the calculated patterns are, in
+  order of preference: the LAMBDA and FPOL keywords; the values in
+  the `.peaks` files, if all of them have the same; the default
+  values.
+
+- If LAMBDA is used, the angles in all the `.peaks` files are
+  understood to be at that wavelength, whatever the files say.
+  Otherwise, the angles in each file are at the wavelength given in
+  the file; a file that does not give its wavelength is understood to
+  be at the wavelength of the calculated patterns (the value used is
+  written to the output). Since the patterns are compared at constant interplanar
+  distance, lists of peaks measured with different wavelengths can be
+  compared with each other.
 
 ### Molecular Comparison
 
@@ -313,8 +363,8 @@ There are two methods implemented in COMPAREVC: GVCPWDF (default) and
 VCPWDF. The syntax of COMPAREVC is:
 ~~~
 COMPAREVC {.|file1.s} {.|file2.s} [SP|LOCAL|GLOBAL] [SAFE|QUICK] [ALPHA alpha.r]
-          [SIGMA sigma.r] [LAMBDA lambda.r] [FPOL fpol.r] [WRITE file.s]
-          [MAXFEVAL maxfeval.i] [BESTEPS besteps.r]
+          [SIGMA sigma.r] [LAMBDA lambda.r] [FPOL fpol.r] [TH2INI t2i.r] [TH2END t2e.r]
+          [WRITE file.s] [MAXFEVAL maxfeval.i] [BESTEPS besteps.r]
           [MAXELONG maxelong.r] [MAXANG maxang.r]
 COMPAREVC VCPWDF {.|file1.s} {.|file2.s} [THR thr.r] [WRITE file.s] [NOH] [MAXELONG me.r]
           [MAXANG ma.r] [MAXVOL mv.r]
@@ -325,8 +375,8 @@ COMPAREVC VCPWDF {.|file1.s} {.|file2.s} [THR thr.r] [WRITE file.s] [NOH] [MAXEL
 The default syntax for COMPAREVC is:
 ~~~
 COMPAREVC {.|file1.s} {.|file2.s} [SP|LOCAL|GLOBAL] [SAFE|QUICK] [ALPHA alpha.r]
-          [SIGMA sigma.r] [LAMBDA lambda.r] [FPOL fpol.r] [WRITE file.s]
-          [MAXFEVAL maxfeval.i] [BESTEPS besteps.r]
+          [SIGMA sigma.r] [LAMBDA lambda.r] [FPOL fpol.r] [TH2INI t2i.r] [TH2END t2e.r]
+          [WRITE file.s] [MAXFEVAL maxfeval.i] [BESTEPS besteps.r]
           [MAXELONG maxelong.r] [MAXANG maxang.r]
 ~~~
 which implements the GVCPWDF variant of the approach.
@@ -351,7 +401,10 @@ structure in `file1.s`. The second diffraction pattern is derived from
 calculated in the same way as for the first structure. Alternatively,
 `file2.s` can be a file containing a list of diffraction peaks
 (with extension `.peaks`), generated by fitting an experimental
-patttern using the [XRPD](#c2-xrpd) keyword.
+patttern using the [XRPD](#c2-xrpd) keyword. The `.peaks` file can
+contain the $$2\theta$$ range of the pattern and the wavelength and
+polarization of the radiation (see the description of the format in
+[COMPARE](#c2-compare)).
 The behavior regarding the input format is the same as in CRYSTAL: the
 file format is identified using the file extension or its contents if
 the extension is not enough. If a dot (".") is used instead of a file
@@ -416,7 +469,8 @@ structure 1. Default: 5 degrees.
 
 - `LAMBDA`: wavelength for the X-ray diffraction patterns calculated
 from structures. If structure 2 is a `.peaks` file, this must be the
-wavelength with which the pattern was measured. Default: 1.5406
+wavelength with which the pattern was measured. Default: the
+wavelength in the `.peaks` file, if it has one; otherwise, 1.5406
 angstrom (Cu K-$$\alpha$$). The patterns are compared at constant
 interplanar distance: the reflection angles are converted to the
 angles of the same reflections with Cu K-$$\alpha$$ radiation before
@@ -424,12 +478,21 @@ the comparison, so `ALPHA` and `SIGMA` have the same meaning and the
 similarity scores are comparable for any wavelength. The width of the
 comparison function at the given wavelength is written to the output.
 The peaks that cannot be observed with Cu K-$$\alpha$$ radiation
-(interplanar distance below 0.7703 angstrom) are discarded with a
-warning.
+(interplanar distance below 0.7703 angstrom) are not compared.
 
 - `FPOL`: polarization of the radiation used in the Lorentz-polarization
 correction of the calculated intensities (0 = unpolarized, 0.95 =
-synchrotron). Default: 0.
+synchrotron). Default: the value in the `.peaks` file, if it has one;
+otherwise, 0.
+
+- `TH2INI`, `TH2END`: $$2\theta$$ range of the comparison, in degrees
+at the wavelength of the patterns. Default: the range in the `.peaks`
+file or, if it does not have one, from its first to its last peak. If
+structure 2 is a crystal, the range that contains the same reflections
+as 5 to 50 degrees with Cu K-$$\alpha$$ radiation. The peaks in the
+`.peaks` file outside the range are not compared. In every step of
+the search, the reflections of structure 1 that are inside the range
+for the current cell are used.
 
 - `WRITE`: write the deformed structure 1 that best matches structure
 2 in `file.s` (the format is guessed from the extension). Also, write
@@ -1251,8 +1314,8 @@ crystal structures against experimental powder patterns using the
 [COMPAREVC](#c2-comparevc) keyword. The syntax is:
 ~~~
 XRPD BACKGROUND source_xy.s outbckgnd_xy.s [nknot.i]
-XRPD FIT source_xy.s [ymax_peakdetect.r] [nadj.i]
-XRPD REFIT source_xy.s source_peaks.s
+XRPD FIT source_xy.s [ymax_peakdetect.r] [nadj.i] [LAMBDA l.r] [FPOL fpol.r]
+XRPD REFIT source_xy.s source_peaks.s [LAMBDA l.r] [FPOL fpol.r]
 ~~~
 In all cases, the xy file (`source_xy.s`) corresponds to a
 (experimental) powder diffraction pattern, possibly a very low quality
@@ -1292,6 +1355,10 @@ There are three modes of operation in XRPD:
   that the two match after running the fit. The `<root>.peaks` file contains the
   list of peaks and intensities, and can be used as input for [COMPAREVC](#c2-comparevc).
   This allows comparing crystal structures against the powder pattern.
+  The file contains the $$2\theta$$ range of the pattern. If the LAMBDA
+  and FPOL keywords are used, it also contains the wavelength (in
+  angstrom) and the polarization of the radiation (0 = unpolarized,
+  0.95 = synchrotron), and COMPARE and COMPAREVC use them by default.
   The name of these files can be changed using the
   [ROOT](/critic2/manual/misc/#c2-root) keyword.
 
@@ -1303,4 +1370,6 @@ There are three modes of operation in XRPD:
   agreement with the experimental xy data, perhaps to remove
   spurious peaks, or peaks from the pressure calibrant. This keyword
   generates a new peaks file (`<root>.peaks`) containing the refitted
-  linear combination of pseudo-Voigt functions.
+  linear combination of pseudo-Voigt functions. The wavelength and
+  polarization in the input peaks file are copied to the new one,
+  unless they are given with LAMBDA and FPOL.
