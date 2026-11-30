@@ -292,7 +292,9 @@ contain this information. It is used as follows:
   the TH2INI and XEND keywords; the range in the `.peaks` files (if
   there are several, the range common to all of them); the default
   range if there are no `.peaks` files. If a `.peaks` file does not
-  give its range, it goes from its first to its last peak. The peaks
+  give its range, it goes from its first to its last peak, with a
+  margin of 0.5 degrees of $$2\theta$$ for Cu K-$$\alpha$$ on each
+  side. The peaks
   in the files that are outside the range are not used in the
   comparison, and their number is written to the output.
 
@@ -487,7 +489,8 @@ otherwise, 0.
 
 - `TH2INI`, `TH2END`: $$2\theta$$ range of the comparison, in degrees
 at the wavelength of the patterns. Default: the range in the `.peaks`
-file or, if it does not have one, from its first to its last peak. If
+file or, if it does not have one, from its first to its last peak
+with a margin of 0.5 degrees (for Cu K-$$\alpha$$) on each side. If
 structure 2 is a crystal, the range that contains the same reflections
 as 5 to 50 degrees with Cu K-$$\alpha$$ radiation. The peaks in the
 `.peaks` file outside the range are not compared. In every step of
@@ -1313,9 +1316,11 @@ powder diffraction patterns. This keyword is a helper for comparing
 crystal structures against experimental powder patterns using the
 [COMPAREVC](#c2-comparevc) keyword. The syntax is:
 ~~~
-XRPD BACKGROUND source_xy.s outbckgnd_xy.s [nknot.i]
+XRPD BACKGROUND source_xy.s outbckgnd_xy.s [nknot.i] [NOCOUNTS] [AMORPHOUS amorphous_xy.s]
+                [SCALE s.r]
 XRPD FIT source_xy.s [ymax_peakdetect.r] [nadj.i] [LAMBDA l.r] [FPOL fpol.r]
-XRPD REFIT source_xy.s source_peaks.s [LAMBDA l.r] [FPOL fpol.r]
+         [FWHMMAX w.r] [DROPBROAD]
+XRPD REFIT source_xy.s source_peaks.s [LAMBDA l.r] [FPOL fpol.r] [FWHMMAX w.r] [DROPBROAD]
 ~~~
 In all cases, the xy file (`source_xy.s`) corresponds to a
 (experimental) powder diffraction pattern, possibly a very low quality
@@ -1334,6 +1339,75 @@ There are three modes of operation in XRPD:
   are written in that order to `outbckgnd_xy.s`, which can then be used
   as input for XRPD FIT.
 
+  The estimation of the background requires the standard deviation
+  of each point in the pattern. By default, it is the square root of
+  the intensity, which is correct if the intensities are numbers of
+  counts. If the intensities have been normalized or scaled, this is
+  not the case, and the result depends on their units: use the
+  NOCOUNTS keyword. With NOCOUNTS, the noise in the pattern is
+  estimated from the pattern itself (from the second differences of
+  consecutive points, which cancel the smooth part of the signal),
+  and the same standard deviation is used for all points. NOCOUNTS is
+  applied automatically if the pattern has zero or negative
+  intensities. The model used and the estimated noise are written to
+  the output. In patterns with a high signal-to-noise ratio, where
+  the square root of the normalized intensity can be much larger than
+  the actual noise, NOCOUNTS gives a background that follows the
+  lower envelope of the pattern much more closely, including the
+  broad features of an amorphous halo. Some caveats apply:
+
+  * The estimate of the noise assumes that the noise in consecutive
+    points is independent. If the pattern has been smoothed,
+    interpolated or rebinned to a finer step, the estimate is too low
+    (very much so for an interpolated pattern), and the background
+    follows the lower envelope of the points instead of their mean.
+
+  * If the pattern does contain counts, NOCOUNTS places the
+    background lower than the default where the intensity is high (by
+    up to one standard deviation of the counts at the top of a strong
+    amorphous halo), because the same standard deviation is used for
+    all points.
+
+  * With or without NOCOUNTS, the method is robust only to points
+    above the background (the peaks). A point far below its neighbors
+    (for instance, a dead or masked detector channel set to zero)
+    pulls the background down, and should be removed from the pattern.
+
+  If the sample contains an amorphous phase and its pattern has been
+  measured separately (for instance, the glass or the liquid before
+  crystallization), the AMORPHOUS keyword can be used to give the xy
+  file with that pattern (`amorphous_xy.s`), which must cover the
+  $$2\theta$$ range of `source_xy.s`, with angles in increasing
+  order. The background is then the amorphous pattern multiplied by a
+  scale factor plus the spline. The amorphous pattern does not need
+  to be in the same units as the pattern, and a constant added to
+  either of them has no effect other than through the standard
+  deviations. By default, the scale factor is determined first, by
+  fitting it together with a spline with only four knots (or
+  `nknot.i`, if it is lower; with many knots, the spline alone can
+  follow the amorphous pattern and the scale factor is not
+  determined). Then, the spline with `nknot.i` knots is calculated as
+  the background of the pattern minus the scaled amorphous pattern.
+  The standard deviations are the same as without AMORPHOUS (square
+  root of the intensity of the pattern, or estimated noise with
+  NOCOUNTS), so NOCOUNTS is also necessary here if the intensities
+  are not counts. The amorphous pattern is assumed to carry much less
+  noise than the pattern: if it is noisy, the scale factor is
+  underestimated, and it is better to smooth it first. The scale
+  factor is written to the output, and it can be given instead with
+  the SCALE keyword.
+
+  The minimization method uses random numbers, so the default
+  background (counts, no amorphous pattern) can change slightly
+  between runs. With NOCOUNTS or AMORPHOUS, the minimization is
+  carried out in several steps, starting with large standard
+  deviations and reducing them down to their final values, and the
+  result is reproducible to well below the noise in patterns that
+  have noise. In a calculated (noiseless) pattern, small differences
+  between runs remain. Note that the background depends on the number
+  of knots: with more knots, the spline follows the lower envelope of
+  the pattern more closely.
+
 - The FIT keyword fits the input pattern using a linear
   combination of pseudo-Voigt functions, as described in
   [A. Otero-de-la-Roza, J. Appl. Cryst. 57 (2024) 1401-1414](https://doi.org/10.1107/S1600576724007489).
@@ -1349,6 +1423,38 @@ There are three modes of operation in XRPD:
   idea to examine the input pattern and set the `ymax_peakdetect.r`
   manually to an intensity below which no meaningful peaks (only noise)
   are expected.
+
+  The LAMBDA keyword gives the wavelength with which the pattern was
+  measured, in angstrom. If it is used, the pattern is fitted in the
+  $$2\theta$$ scale of Cu K-$$\alpha$$ radiation: each angle is
+  converted to the angle of the same reflection (same interplanar
+  distance) at that wavelength, and the peak positions and widths are
+  converted back afterwards. The areas of the peaks are not affected.
+  This is necessary for patterns measured with a short wavelength,
+  because the fit uses widths appropriate for Cu K-$$\alpha$$ data
+  (initial FWHM of 0.1 degrees and the maximum given below), and the
+  peaks at, say, 0.16 angstrom are ten times narrower. The points of
+  the pattern beyond the highest angle that can be observed with Cu
+  K-$$\alpha$$ (interplanar distance below 0.7703 angstrom) are not
+  used. Close to that limit, the peaks become very broad in the Cu
+  K-$$\alpha$$ scale and can exceed the maximum FWHM, so it is
+  better to trim the pattern well before it (for instance, at 10
+  degrees for a wavelength of 0.16 angstrom).
+
+  The FWHM of the pseudo-Voigt functions is at most `w.r` (FWHMMAX
+  keyword, default: 0.6 degrees; if LAMBDA is used, in degrees of
+  $$2\theta$$ for Cu K-$$\alpha$$). The number of components of
+  the fit that end up with the maximum FWHM, and the fraction of the
+  total area they carry, are written to the output. In a pattern with
+  well-resolved peaks, these broad components are usually not
+  diffraction peaks but part of the background or of an amorphous
+  halo, and the DROPBROAD keyword can be used to leave them out of
+  the list of peaks (they are still part of the fitted pattern in
+  `<root>_fit.dat`). In a pattern with few points per peak or with
+  strongly overlapping peaks, real peaks reach the maximum FWHM too,
+  so examine the fitted pattern before using DROPBROAD. In FIT,
+  DROPBROAD requires FWHMMAX to be larger than the step of the
+  pattern (in the Cu K-$$\alpha$$ scale if LAMBDA is used).
 
   The FIT keyword writes two files. The `<root>_fit.dat` file contains
   the fitted and the original patterns. It is a good idea to examine
@@ -1372,4 +1478,10 @@ There are three modes of operation in XRPD:
   generates a new peaks file (`<root>.peaks`) containing the refitted
   linear combination of pseudo-Voigt functions. The wavelength and
   polarization in the input peaks file are copied to the new one,
-  unless they are given with LAMBDA and FPOL.
+  unless they are given with LAMBDA and FPOL. The LAMBDA, FWHMMAX and
+  DROPBROAD keywords have the same meaning as in FIT; if LAMBDA is not
+  given, the wavelength in the peaks file is used. The widths in the
+  input peaks file are brought into the allowed range. Note that a
+  list written with DROPBROAD does not contain the broad components,
+  so refitting it makes the remaining peaks absorb their intensity:
+  refit the complete list and use DROPBROAD in the refit instead.
