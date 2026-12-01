@@ -1316,8 +1316,8 @@ powder diffraction patterns. This keyword is a helper for comparing
 crystal structures against experimental powder patterns using the
 [COMPAREVC](#c2-comparevc) keyword. The syntax is:
 ~~~
-XRPD BACKGROUND source_xy.s outbckgnd_xy.s [nknot.i] [NOCOUNTS] [AMORPHOUS amorphous_xy.s]
-                [SCALE s.r]
+XRPD BACKGROUND source_xy.s outbckgnd_xy.s [nknot.i] [NOCOUNTS] [NOISE sigma.r]
+                [AMORPHOUS amorphous_xy.s] [SCALE s.r]
 XRPD FIT source_xy.s [ymax_peakdetect.r] [nadj.i] [LAMBDA l.r] [FPOL fpol.r]
          [FWHMMAX w.r] [DROPBROAD]
 XRPD REFIT source_xy.s source_peaks.s [LAMBDA l.r] [FPOL fpol.r] [FWHMMAX w.r] [DROPBROAD]
@@ -1361,6 +1361,11 @@ There are three modes of operation in XRPD:
     interpolated or rebinned to a finer step, the estimate is too low
     (very much so for an interpolated pattern), and the background
     follows the lower envelope of the points instead of their mean.
+    In those cases, give the standard deviation of the intensities
+    with the NOISE keyword (`sigma.r`, in the units of the
+    intensities in the pattern), which is then used for all points
+    instead of the estimate. A larger value places the background
+    higher, closer to the mean of the points between peaks.
 
   * If the pattern does contain counts, NOCOUNTS places the
     background lower than the default where the intensity is high (by
@@ -1397,14 +1402,13 @@ There are three modes of operation in XRPD:
   factor is written to the output, and it can be given instead with
   the SCALE keyword.
 
-  The minimization method uses random numbers, so the default
-  background (counts, no amorphous pattern) can change slightly
-  between runs. With NOCOUNTS or AMORPHOUS, the minimization is
-  carried out in several steps, starting with large standard
-  deviations and reducing them down to their final values, and the
-  result is reproducible to well below the noise in patterns that
-  have noise. In a calculated (noiseless) pattern, small differences
-  between runs remain. Note that the background depends on the number
+  The minimization is carried out in several steps, starting with
+  large standard deviations and reducing them down to their final
+  values. The minimization method uses random numbers, so the
+  background changes slightly between runs, but by much less than
+  the noise in patterns that have noise. In a calculated (noiseless)
+  pattern, the differences between runs are larger relative to the
+  (tiny) deviations. Note that the background depends on the number
   of knots: with more knots, the spline follows the lower envelope of
   the pattern more closely.
 

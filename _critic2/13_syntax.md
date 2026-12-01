@@ -1048,8 +1048,8 @@ XDM a1.r a2.r chf.s
 [XRPD](/critic2/manual/structure/#c2-xrpd)
 : Fit experimental X-ray powder diffraction pattern profile and background.
 ~~~
-XRPD BACKGROUND source_xy.s outbckgnd_xy.s [nknot.i] [NOCOUNTS] [AMORPHOUS amorphous_xy.s]
-                [SCALE s.r]
+XRPD BACKGROUND source_xy.s outbckgnd_xy.s [nknot.i] [NOCOUNTS] [NOISE sigma.r]
+                [AMORPHOUS amorphous_xy.s] [SCALE s.r]
 XRPD FIT source_xy.s [ymax_peakdetect.r] [nadj.i] [LAMBDA l.r] [FPOL fpol.r]
          [FWHMMAX w.r] [DROPBROAD]
 XRPD REFIT source_xy.s source_peaks.s [LAMBDA l.r] [FPOL fpol.r] [FWHMMAX w.r] [DROPBROAD]
