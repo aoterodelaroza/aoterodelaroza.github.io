@@ -1364,8 +1364,11 @@ There are three modes of operation in XRPD:
     In those cases, give the standard deviation of the intensities
     with the NOISE keyword (`sigma.r`, in the units of the
     intensities in the pattern), which is then used for all points
-    instead of the estimate. A larger value places the background
-    higher, closer to the mean of the points between peaks.
+    instead of the estimate or the square root of the intensities
+    (NOISE implies NOCOUNTS). Below the actual noise, a larger value
+    places the background higher, closer to the mean of the points
+    between peaks. Values much larger than the actual noise are not
+    meaningful, and give a wrong background.
 
   * If the pattern does contain counts, NOCOUNTS places the
     background lower than the default where the intensity is high (by
@@ -1405,8 +1408,10 @@ There are three modes of operation in XRPD:
   The minimization is carried out in several steps, starting with
   large standard deviations and reducing them down to their final
   values. The minimization method uses random numbers, so the
-  background changes slightly between runs, but by much less than
-  the noise in patterns that have noise. In a calculated (noiseless)
+  background changes slightly between runs: by much less than the
+  noise with the default number of knots in patterns that have
+  noise, and by up to a few percent of the noise with many knots (40
+  or more), which also take longer. In a calculated (noiseless)
   pattern, the differences between runs are larger relative to the
   (tiny) deviations. Note that the background depends on the number
   of knots: with more knots, the spline follows the lower envelope of
