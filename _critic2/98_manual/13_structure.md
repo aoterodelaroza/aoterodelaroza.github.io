@@ -157,9 +157,9 @@ structures can be given as external files (`file1.s`,
 in CRYSTAL and MOLECULE: the file format is identified using the file
 extension or its contents if the extension is not enough. If a dot
 (".") is used instead of a file name, the current structure
-(previously loaded with CRYSTAL/MOLECULE) is used. A file with
-extension `.peaks` can also be given to provide powder diffraction
-peak information directly (see below).
+(previously loaded with CRYSTAL/MOLECULE) is used; it is an error if
+there is none. A file with extension `.peaks` can also be given to
+provide powder diffraction peak information directly (see below).
 
 There are two distinct modes of operation in COMPARE, depending on
 whether a molecular or crystal comparison is carried out. If the
@@ -241,9 +241,9 @@ keyword, default: 1.5406, Cu K-$$\alpha$$) and polarization `fpol.r`
 (FPOL keyword; 0 = unpolarized, the default, 0.95 = synchrotron). Radial distribution
 functions are calculated from zero up to `xend.r` bohr (XEND keyword,
 default: 25 bohr). SIGMA is the Gaussian broadening parameter for the
-powder diffraction (default: 0.05 degrees) or RDF peaks. ALPHA is the
-width of the triangle in the Gaussian cross-correlation function used
-by GPWDF (default: 0.5 degrees). AMD vectors are calculated up to a
+powder diffraction (default: 0.05 degrees) or RDF peaks (it must be
+positive in RDF). ALPHA is the width of the triangle in the Gaussian
+cross-correlation function used by GPWDF (default: 0.5 degrees). AMD vectors are calculated up to a
 maximum of 100 nearest neighbors.
 
 If LAMBDA is used, the angles in the `.peaks` files (see below) are
@@ -327,7 +327,8 @@ algorithm
 ([Walker et al., CVGIP-Imag. Understan. 54 (1991) 358](https://doi.org/10.1016/1049-9660(91)90036-O)).
 For the comparison to work correctly, it is necessary that the two
 molecules have the same number of atoms and that the atoms are in the
-same sequence.
+same sequence. If the atoms in the same position of the two sequences
+are not of the same element, the molecules cannot be matched.
 
 If the molecules have the same atomic connectivity (the same molecular
 diagram) but the atomic sequences are not equivalent, i.e. the atoms
@@ -335,17 +336,22 @@ are disordered, then the ULLMANN or UMEYAMA methods can be used.  The
 Umeyama approach (keyword: UMEYAMA) uses a weighted graph
 matching method based on the algorithm proposed in
 [Umeyama, S., IEEE PAMI, 10 (1988) 695-703](http://dx.doi.org/10.1109/34.6778).
-Umeyama's method is non-iterative, but approximate. If there are
-significant differences between the structures being compared, or if
-they are highly symmetric, UMEYAMA may find the wrong atomic
-permutation, so it is a good idea to always check that the RMS in the
-output is reasonable.  The Ullmann approach (keyword: ULLMANN) uses a
+Umeyama's method is non-iterative, but approximate. It pairs atoms of
+the same element, but if there are significant differences between
+the structures being compared, or if they are highly symmetric,
+UMEYAMA may find the wrong atomic permutation, so it is a good idea
+to always check that the RMS in the output is reasonable.  The Ullmann
+approach (keyword: ULLMANN) uses a
 modified version of Ullmann's subgraph matching algorithm
 ([Ullmann, J. R., J. ACM 23 (1976) 31-42](https://doi.org/10.1145/321921.321925)).
 This method finds all possible matching sequences based on graph
 connectivity alone, then selects the sequence with lowest RMS upon
 molecular rotation. It is more reliable than UMEYAMA but may become
-expensive for larger molecules.
+expensive for larger molecules. If the connectivities of the two
+molecules are different, no matching sequence is found.
+
+When the atoms of two molecules cannot be matched, the output shows
+"no match" instead of the RMS.
 
 The ULLMANN method is the default if the number and types of atoms in
 the molecules being compared are the same. If this is not the case, or
@@ -388,7 +394,8 @@ which implements the GVCPWDF variant of the approach.
 Using this method requires compiling critic2 with the
 [NLOPT library](/critic2/installation/#c2-nlopt). If NLOPT is not
 available, the VCPWDF version of COMPAREVC is used instead (see
-below).
+below), and the options that only exist in the default version (SP,
+LOCAL, ALPHA, LAMBDA,...) give an error.
 
 This version of COMPAREVC is described in
 [A. Otero-de-la-Roza, J. Appl. Cryst. 57 (2024) 1401-1414](https://doi.org/10.1107/S1600576724007489).
@@ -504,7 +511,8 @@ for the current cell are used.
 2 in `file.s` (the format is guessed from the extension). Also, write
 the calculated diffraction pattern for the final structure in
 `<root>-final.xy`. You can change the root of the file with the
-[ROOT](/critic2/manual/misc/#c2-root) keyword.
+[ROOT](/critic2/manual/misc/#c2-root) keyword. WRITE is ignored with
+`SP`, since the cell is not changed.
 
 ### The VCPWDF method
 
@@ -1015,7 +1023,8 @@ and atom types as the template. On output, the atoms in structure
 `target.s` are reordered such that they are in the same sequence as
 `template.s`. A dot (".") given as either the template (`template.s`)
 or target (`target.s`) files instructs critic2 to use the currently
-loaded structure (with a previous CRYSTAL/MOLECULE command).
+loaded structure (with a previous CRYSTAL/MOLECULE command); it is an
+error if there is none.
 
 MOLREORDER can use two different algorithms to solve the atomic
 sequence reordering problem:
@@ -1023,11 +1032,11 @@ sequence reordering problem:
 * The Umeyama approach (keyword: UMEYAMA) uses a weighted graph
   matching method based on the algorithm proposed in
   [Umeyama, S., IEEE PAMI, 10 (1988) 695-703](http://dx.doi.org/10.1109/34.6778).
-  Umeyama's method is non-iterative, but approximate. If there are
-  significant differences between the structures being compared, or if
-  they are highly symmetric, UMEYAMA may find the wrong atomic
-  permutation, so it is a good idea to always check that the RMS in the
-  output is small.
+  Umeyama's method is non-iterative, but approximate. It pairs atoms of
+  the same element, but if there are significant differences between
+  the structures being compared, or if they are highly symmetric,
+  UMEYAMA may find the wrong atomic permutation, so it is a good idea
+  to always check that the RMS in the output is small.
 
 * The Ullmann approach (keyword: ULLMANN) uses a modified version of
   Ullmann's subgraph matching algorithm ([Ullmann, J. R., J. ACM 23 (1976) 31-42](https://doi.org/10.1145/321921.321925)).
