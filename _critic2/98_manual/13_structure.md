@@ -346,8 +346,14 @@ modified version of Ullmann's subgraph matching algorithm
 ([Ullmann, J. R., J. ACM 23 (1976) 31-42](https://doi.org/10.1145/321921.321925)).
 This method finds all possible matching sequences based on graph
 connectivity alone, then selects the sequence with lowest RMS upon
-molecular rotation. It is more reliable than UMEYAMA but may become
-expensive for larger molecules. If the connectivities of the two
+molecular rotation. Atoms with a single bond (hydrogens, halogens,...)
+are not permuted in this search: once the rest of the molecule is
+matched, each of them is paired with the closest atom of the same
+element bonded to the matching atom. This keeps the method fast for
+molecules with methyl or tert-butyl groups, although the lowest RMS is
+not guaranteed for very different conformations. ULLMANN is more
+reliable than UMEYAMA but may become expensive for large molecules
+with a very symmetric skeleton. If the connectivities of the two
 molecules are different, no matching sequence is found.
 
 When the atoms of two molecules cannot be matched, the output shows
@@ -1042,8 +1048,12 @@ sequence reordering problem:
   Ullmann's subgraph matching algorithm ([Ullmann, J. R., J. ACM 23 (1976) 31-42](https://doi.org/10.1145/321921.321925)).
   This method finds all possible matching sequences based on graph
   connectivity alone, then selects the sequence with lowest RMS upon
-  molecular rotation. It is more reliable than UMEYAMA but may become
-  expensive for larger molecules. This is the default.
+  molecular rotation. Atoms with a single bond (hydrogens,
+  halogens,...) are not permuted in this search: once the rest of the
+  molecule is matched, each of them is paired with the closest atom of
+  the same element bonded to the matching atom. ULLMANN is more
+  reliable than UMEYAMA but may become expensive for large molecules
+  with a very symmetric skeleton. This is the default.
 
 Once the atoms are in the correct sequence, the RMS is obtained by
 calculating the rotation matrix that yields the best match, in the
