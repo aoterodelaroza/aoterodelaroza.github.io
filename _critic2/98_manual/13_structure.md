@@ -176,8 +176,10 @@ If more than two structures are used in COMPARE, critic2 will compare
 each pair of structures and present the resulting similarity
 matrix. Alternatively, if the REDUCE keyword is used, a threshold
 (`eps.r`) is applied to determine whether two structures are equal or
-not. Critic2 then prints a list of unique structures and repeated
-structures in the output. The threshold has the same units as the
+not. Critic2 then prints the similarity matrix of the unique
+structures only (the pairs with a repeated structure are not
+compared), followed by a list of unique structures and repeated
+structures. The threshold has the same units as the
 differences in the output; in particular, in the molecular comparison
 it has the units of the RMS (angstrom by default, see the
 [UNITS](/critic2/manual/inputoutput/#c2-units) keyword).
