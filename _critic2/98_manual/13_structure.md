@@ -376,10 +376,11 @@ deformations caused by temperature, pressure, errors arising from
 approximations in computational methods, experimental uncertainties
 and other factors.
 
-There are two methods implemented in COMPAREVC: GVCPWDF (default) and
-VCPWDF. The syntax of COMPAREVC is:
+There are two methods implemented in COMPAREVC: VCGPWDF (default) and
+VCPWDF. The keyword that chooses the method, if given, goes right after
+COMPAREVC, before the structures. The syntax of COMPAREVC is:
 ~~~
-COMPAREVC {.|file1.s} {.|file2.s} [SP|LOCAL|GLOBAL] [SAFE|QUICK] [ALPHA alpha.r]
+COMPAREVC [VCGPWDF] {.|file1.s} {.|file2.s} [SP|LOCAL|GLOBAL] [SAFE|QUICK] [ALPHA alpha.r]
           [SIGMA sigma.r] [LAMBDA lambda.r] [FPOL fpol.r] [TH2INI t2i.r] [TH2END t2e.r]
           [WRITE file.s] [MAXFEVAL maxfeval.i] [BESTEPS besteps.r]
           [MAXELONG maxelong.r] [MAXANG maxang.r]
@@ -391,12 +392,12 @@ COMPAREVC VCPWDF {.|file1.s} {.|file2.s} [THR thr.r] [WRITE file.s] [NOH] [MAXEL
 
 The default syntax for COMPAREVC is:
 ~~~
-COMPAREVC {.|file1.s} {.|file2.s} [SP|LOCAL|GLOBAL] [SAFE|QUICK] [ALPHA alpha.r]
+COMPAREVC [VCGPWDF] {.|file1.s} {.|file2.s} [SP|LOCAL|GLOBAL] [SAFE|QUICK] [ALPHA alpha.r]
           [SIGMA sigma.r] [LAMBDA lambda.r] [FPOL fpol.r] [TH2INI t2i.r] [TH2END t2e.r]
           [WRITE file.s] [MAXFEVAL maxfeval.i] [BESTEPS besteps.r]
           [MAXELONG maxelong.r] [MAXANG maxang.r]
 ~~~
-which implements the GVCPWDF variant of the approach.
+which implements the VCGPWDF variant of the approach.
 Using this method requires compiling critic2 with the
 [NLOPT library](/critic2/installation/#c2-nlopt). If NLOPT is not
 available, the VCPWDF version of COMPAREVC is used instead (see
