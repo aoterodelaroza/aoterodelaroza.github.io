@@ -138,7 +138,7 @@ give the correct Bader basins. Next is the norm-conserving calculation
 &control
  title='crystal',
  prefix='crystal',
- pseudo_dir='../zz_psps,
+ pseudo_dir='../zz_psps',
  outdir='.',
 /
 &system
@@ -398,7 +398,7 @@ instead of running `open_grid.x`, we use `pw.x` to run:
 &control
  title='crystal',
  prefix='crystal',
- pseudo_dir='../../data',
+ pseudo_dir='../zz_psps',
  calculation='nscf',
  wf_collect=.true.,
  verbosity='high',
