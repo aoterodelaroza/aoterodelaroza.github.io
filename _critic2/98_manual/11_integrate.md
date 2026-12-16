@@ -101,8 +101,11 @@ given after `id.s`, F is used by default.
 
 With the MULTIPOLES (or MULTIPOLE) keyword, the multipole moments of
 the field are calculated up to an angular momentum equal to `lmax.i`
-(default: 5). This keyword only applies to the BADER and YT
-integration methods. For the others, it is equivalent to the field
+(default: 5). The multipoles are calculated by the YT, BADER, and
+VORONOI integration methods only. They are not implemented in
+HIRSHFELD, which stops with an error if a MULTIPOLES property is
+defined, and they are not reported by ISOSURFACE. In the bisection
+(INTEGRALS) and QTREE methods, the property is equivalent to the field
 value (same as F). The units for all calculated multipoles are atomic
 units.
 
