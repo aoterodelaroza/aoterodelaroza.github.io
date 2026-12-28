@@ -1440,6 +1440,14 @@ By using the `JSON` keyword a JavaScript Object Notation (JSON) file
 is created containing the molecular or crystal structure, information
 about the reference field and the results of the integration.
 
+The reference densities of the atoms are cut off where they fall below
+10$$^{-8}$$ atomic units. In a slab or in a molecule inside a large
+cell, the points of the vacuum that are beyond the reference densities
+of all the atoms are not assigned to any of them. In consequence, the
+sum of the atomic volumes is smaller than the cell volume in those
+systems, and the atomic populations do not include the (very small)
+amount of density at those points.
+
 It is also possible to calculate the [Hirshfeld overlap
 populations](https://doi.org/10.1002/ejic.200500489) of scalar field
 $$f({\bf r})$$, defined as:
@@ -1460,6 +1468,14 @@ fields given as grids. Use the `OVERLAP` keyword in
 [INTEGRABLE](/critic2/manual/integrate/#c2-integrable) to activate
 the calculation of these properties (see [above](#c2-hirshfeldovlp)
 for this keyword and its options).
+
+If the field has a core density (`ZPSP` or `CORE` in
+[LOAD](/critic2/manual/fields/#c2-load)), the overlap populations are
+those of the field without the core, the same as the atomic
+populations. Therefore, the overlaps of an atom with all the atoms
+(itself included) add up to its Hirshfeld population. When `ONLY` or
+`ONLY_RANGE` are used, the table has the overlaps of the selected
+atoms with all the atoms in the crystal.
 
 ### Iterative Hirshfeld (Hirshfeld-I) {#c2-hirshfeldi}
 

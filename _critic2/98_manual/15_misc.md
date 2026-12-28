@@ -394,7 +394,7 @@ the determination of the interatomic surface (bohr in crystal,
 angstrom in molecules).
 
 Default: `GAULEG`, `nr.r` = 50, `aerr.r` = 1d0, `rerr.r` = 1d-12. The
-default errprop is the field value and the Laplacian. `delta.r` = 1e-5
+default errprop is the field value and the Laplacian. `prec.r` = 1e-4
 bohr.
 
 ### Integration Meshes (MESHTYPE) {#c2-meshtype}
