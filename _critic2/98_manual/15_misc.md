@@ -95,10 +95,10 @@ The calculated properties are those described in
   sign, in the direction of the $$\sigma$$-hole. Only defined in case
   of a $$\sigma$$-hole with positive electrostatic potential.
 
-- $$s_{\sigma}$$ (size): the are of the density isosurface associated
-  with the $$\sigma$$-hole that has positive electrostatic
-  potential. Only defined in case of a $$\sigma$$-hole with positive
-  electrostatic potential.
+- $$s_{\sigma}$$ (size): the area of the region of the density
+  isosurface around the $$\sigma$$-hole that has positive
+  electrostatic potential. Only defined in case of a $$\sigma$$-hole
+  with positive electrostatic potential.
 
 The SIGMAHOLE keyword can only be used in molecular systems. The
 calculation of the density and the electrostatic potential is carried
@@ -106,7 +106,9 @@ out using the reference field, which should be a molecular
 wavefunction with basis set information. The molecular integrals for
 the electrostatic potential are calculated with the
 [libcint library](/critic2/installation/#c2-libcint), which is
-distributed with critic2.
+distributed with critic2. At present, the electrostatic potential can
+only be calculated for restricted wavefunctions read from a Gaussian
+formatted checkpoint file (fchk).
 
 The SIGMAHOLE keyword must be followed by two integers, which identify
 the basal (`ib.i`, B) and the electronegative (`ix.i`, X) atoms in the
@@ -115,23 +117,43 @@ traced, distributed in such a way that each occupies the same amount
 of solid angle. The rays subtend an angle with the B-X line that
 ranges between 180 degrees and 180 minus `ang.r` degrees, where
 `ang.r` is the option to MAXANG. By default, its value is 90 degrees
-(i.e. a hemi-sphere). The number of rays traced in the u (azimuthal)
-and v (polar) parameters is controlled by the NPTS keyword. These
-should be high enough that the calculation of the relevant properties
-is essentially converged (default: 101 each).
+(i.e. a hemi-sphere). If MAXANG is much higher than 90 degrees, some
+rays may go through the rest of the molecule, in which case the
+isosurface is not found and critic2 stops with an error. The number of
+rays traced in the u (azimuthal) and v (polar) parameters is
+controlled by the NPTS keyword (default: 101 each).
 
 The point is found along each ray where the electron density is equal
 to the `rho.r` isovalue. This value can be controlled with the ISOVAL
 keyword; it is 0.001 a.u. by default. The electrostatic potential is
 calculated at this point, and a two-dimensional mapping of the
-electrostatic potential on the density contour is assembled. From
-this mapping, the properties above are calculated. Note that more than
-one $$\sigma$$-hole can be found. In the case of multiple
-$$\sigma$$-holes, if the positive-potential regions are in contact,
-the calculation of $$s_{\sigma}$$ is not done. Also, it is important
-that the $$\sigma$$-hole does not exceed the maximum angle (MAXANG)
-and that NPTS is sufficiently high to have an accurate $$s_{\sigma}$$
-value.
+electrostatic potential on the density contour is assembled. The
+$$\sigma$$-holes are the maxima of the electrostatic potential in this
+mapping. Note that more than one $$\sigma$$-hole can be found.
+
+Each maximum of the mapping is used as the starting point of a search
+for the maximum of the electrostatic potential on the isosurface, so
+`dist`, $$l_{\sigma}$$, $$m_{\sigma}$$, and $$r_{\sigma}$$ do not
+depend on the number of rays, provided there are enough of them to
+find the $$\sigma$$-hole. Maxima that lead to the same point are
+reported once. A maximum of the mapping from which the electrostatic
+potential keeps increasing is not a $$\sigma$$-hole and it is
+discarded; the number of discarded maxima is given in the output. If
+the search fails, the values at the point of the mapping are reported
+and a note is written below the corresponding line of the table.
+
+The size ($$s_{\sigma}$$) is the area of the connected region with
+positive electrostatic potential around the $$\sigma$$-hole,
+calculated by triangulating the isosurface points. This is the only
+property that depends on NPTS: the calculated area is slightly smaller
+than the converged value, and the difference decreases as the square
+of the number of points in each direction (about 0.1% with the default
+NPTS in bromobenzene). Two cases are indicated by a note in the
+output. If the region of positive potential contains more than one
+maximum, $$s_{\sigma}$$ is not calculated for any of them. If the
+region reaches the maximum angle (MAXANG), the reported
+$$s_{\sigma}$$ is the area of the part inside, and the calculation
+should be repeated with a higher MAXANG.
 
 In addition to the list of $$\sigma$$-hole properties, SIGMAHOLE also
 writes two files for plotting the electrostatic potential mapped on
