@@ -319,10 +319,10 @@ gradient, so they are the valence ELF, LOL, and exchange hole.
 
 The following chemical functions require both a molecular wavefunction
 and basis set information (at present, this can only be read from a
-Gaussian fchk file or a molden file). In addition, it is necessary to
-have critic2 compiled with the
-[libcint library](/critic2/installation/#c2-libcint) to calculate the
-molecular integrals involved.
+Gaussian fchk file or a molden file). The molecular integrals involved
+are calculated with the
+[libcint library](/critic2/installation/#c2-libcint), which is
+distributed with critic2.
 
 * `mep(id)`: molecular electrostatic potential.
 

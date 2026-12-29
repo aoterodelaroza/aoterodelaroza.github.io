@@ -1139,13 +1139,13 @@ stress [STRESS]
 : Schrodinger stress tensor (only for the reference field).
 
 mep(id)
-: Molecular electrostatic potential (requires [libcint](/critic2/installation/#c2-libcint)).
+: Molecular electrostatic potential (requires a molecular wavefunction with basis set information).
 
 uslater(id)
-: Slater potential (requires [libcint](/critic2/installation/#c2-libcint)).
+: Slater potential (requires a molecular wavefunction with basis set information).
 
 nheff(id)
-: Reverse-BR effective hole normalization (requires [libcint](/critic2/installation/#c2-libcint)).
+: Reverse-BR effective hole normalization (requires a molecular wavefunction with basis set information).
 
 xc(...,idx)
 : Exchange-correlation energy density (requires [libxc](/critic2/installation/#c2-libxc)).

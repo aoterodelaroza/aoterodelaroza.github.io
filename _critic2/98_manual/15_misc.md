@@ -53,8 +53,7 @@ keyword).
 MOLCALC HF calculates the Hartree-Fock energy from the basis set
 information in the reference field using molecular integrals, which
 are in turn calculated by the [libcint library](/critic2/installation/#c2-libcint).
-Using this keyword requires compiling with critic2 with libcint. At
-this moment, this keyword serves mostly for testing, debug, and
+At this moment, this keyword serves mostly for testing, debug, and
 development purposes, as it is very inefficient (and not very
 useful). The routine called by this keyword shows how to use libcint
 inside critic2. Only molecular wavefunctions can be used with
@@ -104,9 +103,10 @@ The calculated properties are those described in
 The SIGMAHOLE keyword can only be used in molecular systems. The
 calculation of the density and the electrostatic potential is carried
 out using the reference field, which should be a molecular
-wavefunction with basis set information. In addition, the calculation
-of the electrostatic potential requires compiling critic2 with the
-[LIBCINT library](/critic2/installation/#c2-libcint).
+wavefunction with basis set information. The molecular integrals for
+the electrostatic potential are calculated with the
+[libcint library](/critic2/installation/#c2-libcint), which is
+distributed with critic2.
 
 The SIGMAHOLE keyword must be followed by two integers, which identify
 the basal (`ib.i`, B) and the electronegative (`ix.i`, X) atoms in the

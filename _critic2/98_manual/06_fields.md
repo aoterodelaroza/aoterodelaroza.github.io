@@ -1004,15 +1004,14 @@ A typical LOAD output for molecular wavefunctions is:
   Number of MOs (occupied): 21
   Number of primitives (GTO): 216
   Number of EDFs: 0
-  Basis set data NOT available
 ~~~
 It contains the type of wavefunction (restricted closed-shell in this
 case), the number of molecular orbitals, number of primitives, and
 number of EDFs (in case the calculation used ECPs). In fields loaded
-from a fchk and if critic2 is compiled with the
-[libcint library](/critic2/installation/#c2-libcint), the basis set data
-will be avilable for molecular integrals with the
-[MOLCALC](/critic2/manual/misc/#c2-molcalc) keyword.
+from a fchk, the basis set data is also read and is available for the
+calculation of molecular integrals (using the
+[libcint library](/critic2/installation/#c2-libcint)), for instance
+with the [MOLCALC](/critic2/manual/misc/#c2-molcalc) keyword.
 
 Other field types contain specific information for their types, which
 is usually self-explanatory. If the LOAD keyword is the first in the

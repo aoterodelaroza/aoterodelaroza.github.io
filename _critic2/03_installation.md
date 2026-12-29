@@ -225,18 +225,14 @@ to critic2 as a scalar field. See the
 
 [Libcint](https://github.com/sunqm/libcint) is a library for
 calculating molecular integrals between Gaussian-Type Orbitals
-(GTOs). In critic2, this library is used mostly for testing but some
-options to the `MOLCALC` keyword and some functions in arithmetic
-expressions require it (e.g. the molecular electrostatic potential, `mep`).
+(GTOs). In critic2, it is used by some options to the `MOLCALC`
+keyword, by the `SIGMAHOLE` keyword, and by some functions in
+arithmetic expressions (e.g. the molecular electrostatic potential,
+`mep`).
 
-To build critic2 with libcint support, you need to indicate the
-directory where the include directory (`LIBCINT_INCLUDE_DIRS`) and the
-location of the library file (`LIBCINT_LIBRARY`). For instance:
-~~~
-cmake -DLIBCINT_INCLUDE_DIRS=/home/alberto/git/libcint/build/include/ \
-      -DLIBCINT_LIBRARY=/home/alberto/git/libcint/build/libcint.a ..
-~~~
-The shared library (`libcint.so`) can be also used.
+Unlike the other libraries in this section, libcint does not need to
+be installed: the part of the library that critic2 uses is distributed
+with the source code (in `src/cint/`) and is always compiled in.
 
 See the [chemical
 functions](/critic2/manual/arithmetics/#availchemfun) and the
