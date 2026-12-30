@@ -107,7 +107,7 @@ wavefunction with basis set information. The molecular integrals for
 the electrostatic potential are calculated with the
 [libcint library](/critic2/installation/#c2-libcint), which is
 distributed with critic2. At present, the electrostatic potential can
-only be calculated for restricted wavefunctions read from a Gaussian
+only be calculated for closed-shell wavefunctions read from a Gaussian
 formatted checkpoint file (fchk).
 
 The SIGMAHOLE keyword must be followed by two integers, which identify
