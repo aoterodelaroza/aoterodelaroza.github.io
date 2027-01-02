@@ -134,18 +134,22 @@ rings (`rup.i`, `rdown.i`; default: 0 and 2). At a bcp, the upwards
 paths are the two bond paths and the downwards paths are the two
 lines where the interatomic surface cuts the plot plane. At a rcp, the
 upwards paths are the two lines where the ring surface cuts the plot
-plane and the downwards paths are the two ring paths. The critical
+plane and the downwards paths are the two ring paths. If the
+interatomic surface (bcp) or the ring surface (rcp) coincides with the
+plot plane, the paths on the surface start uniformly around the
+critical point, and their number is the one given by the user. The critical
 points taken from the CP list (CP, CPALL, BCPALL, RBCPALL) are used as
 origins without further checks.
 
-The CHECK environment allows the user to enter the crystallographic
+The CHECK environment allows the user to enter the
 coordinates of a CP of the scalar field to add it as an origin. If the
 point given is not a CP or if it lies outside the selected plane, it
 is excluded from the list of points that are sources of gradient
 paths. The valid CPs in the CHECK list are identified and an adequate
 number of gradient paths are started according to its character: for a
 ncp and ccp, 36 upwards or downwards and for a bcp or rcp, 2 upwards
-and 2 downwards.
+and 2 downwards. The coordinates are crystallographic in
+crystals and molecular Cartesian, in the default units, in molecules.
 
 The CONTOUR keyword makes critic2 generate a plot in which the
 gradient paths calculated in GRDVEC are merged with a contour plot, in
