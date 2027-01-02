@@ -65,9 +65,8 @@ By using the FILES keyword (equivalently, ROOT or ONAME), the user
 sets the root name of the output files containing the information for
 the plot (default: \<root\>). These files include:
 
-* \<root\>.grd : gradient path data.
-
-* \<root\>.dat : values of the reference field on the plane.
+* \<root\>.dat : gradient path data. Each path is projected on the
+  plot plane and clipped at the limits of the plot.
 
 * \<root\>.iso, \<root\>.neg.iso : positive (green) and negative (blue)
   contour lines. 
@@ -105,7 +104,7 @@ while the scaled plane determines the gradient path origins.
 
 With HMAX, you can set the maximum distance from a CP to the plane
 to be included in the plot (units: bohr in crystals, angstrom in
-molecules). Default: 1d-4 bohr. 
+molecules). Default: 0.1 bohr. 
 
 The ORIG keyword adds a source of gradient lines to the plot. Its
 coordinates are `x.r`, `y.r` and `z.r`. Crystallographic coordinates
@@ -113,7 +112,7 @@ are used in a crystal, and molecular Cartesian coordinates in a
 molecule (default units: angstrom). `atr.i` is 1 if the point is to be
 treated as a ncp or ccp (the up and down trajectories start from
 points located on a sphere centered on the origin) and it is 0 if the
-point is to be treated as a bcp or ccp (a circle is built around the
+point is to be treated as a bcp or rcp (a circle is built around the
 CP in the plane determined by two eigenvectors whose eigenvalues have
 equal sign. The remaining eigenvector determines a unique
 direction). `up.i` and `down.i` are the number of gradient paths to be
@@ -126,12 +125,18 @@ keyword, which adds as origins every critical point in the CP list on
 the selected plane. The default number of gradient paths is 36 down
 for ncps and 36 up for ccps, and 2 up and 2 down for bcps and
 rcps. The BCPALL keyword is similar to CPALL, except that only the
-bond critical points are included as origins. If BCPALL is used, the
-user must supply the number of gradient lines in the upwards and
-downwards directions. In a similar way, RBCPALL includes bond and ring
-critical points, and the user must give the number of upwards and
-downwards gradient paths for bonds (`bup.i`, `bown.i`) and rings
-(`rup.i`, `rdown.i`).
+bond critical points are included as origins. BCPALL accepts the
+number of gradient lines in the upwards and downwards directions
+(default: 2 and 0). In a similar way, RBCPALL includes bond and ring
+critical points, and accepts the number of upwards and downwards
+gradient paths for bonds (`bup.i`, `bdown.i`; default: 2 and 0) and
+rings (`rup.i`, `rdown.i`; default: 0 and 2). At a bcp, the upwards
+paths are the two bond paths and the downwards paths are the two
+lines where the interatomic surface cuts the plot plane. At a rcp, the
+upwards paths are the two lines where the ring surface cuts the plot
+plane and the downwards paths are the two ring paths. The critical
+points taken from the CP list (CP, CPALL, BCPALL, RBCPALL) are used as
+origins without further checks.
 
 The CHECK environment allows the user to enter the crystallographic
 coordinates of a CP of the scalar field to add it as an origin. If the
